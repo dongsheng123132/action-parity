@@ -7,6 +7,12 @@
 <p align="center"><strong>One action. Every interface.</strong></p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/action-parity"><img src="https://img.shields.io/npm/v/action-parity.svg" alt="npm version"></a>
+  <a href="https://github.com/dongsheng123132/action-parity/actions/workflows/validate.yml"><img src="https://github.com/dongsheng123132/action-parity/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Apache-2.0"></a>
+</p>
+
+<p align="center">
   <a href="SPEC.md">Read the specification</a> ·
   <a href="#validate-a-manifest">Validate a manifest</a> ·
   <a href="README.zh-CN.md">中文说明</a> ·
@@ -17,7 +23,7 @@
 > Implement each meaningful business action once in a headless Action Core. GUI, CLI, MCP, API, automation, and tests are bindings to that core, not competing implementations.
 
 > [!NOTE]
-> **Toolchain `v0.8.0` and Manifest specification `0.5.0` are separate versions.**
+> **Toolchain `v0.8.1` and Manifest specification `0.5.0` are separate versions.**
 > Coding agents can read both with `action-parity --version --json`; see the
 > [versioning contract](docs/VERSIONING.md).
 
@@ -30,6 +36,8 @@ ActionParity (Chinese: **影核**), also known as the **ShadowCore protocol**, i
 A conforming application defines each meaningful business action once in a headless **Action Core**, then exposes that same action through the interfaces it supports: GUI, CLI, TUI, MCP, API, automation, and tests.
 
 The GUI is not the application. The CLI is not the application. They are projections of the same action and state model.
+
+> **Why now.** New applications increasingly ship a CLI so AI agents can operate them. That only works when the CLI and the GUI are the same implementation — otherwise you have shipped two products that drift. ActionParity is the standard for making that one implementation discoverable and verifiable.
 
 **中文说明：** [README.zh-CN.md](README.zh-CN.md) · One standard, one name per language — see [docs/NAMING.md](docs/NAMING.md).
 
@@ -247,7 +255,7 @@ Read the evidence and detailed comparison in [docs/LANDSCAPE.md](docs/LANDSCAPE.
 
 ## Project status
 
-**Toolchain v0.8.0; Manifest specification 0.5.0.** The repository includes two runnable Action Registries — Rust and Node/Electron — deterministic Manifest/CLI/MCP/TypeScript generation, runnable CLI, MCP, IPC, and HTTP transports, executable Binding evidence, and an Agent Profile/Skill for coding-tool discovery. Installable npm tarballs are available from [GitHub Releases](https://github.com/dongsheng123132/action-parity/releases); `action-parity-sdk` is published to the npm registry (0.8.0), while publication of the root CLI `action-parity` and the two crates is still pending, so those registry coordinates must not yet be claimed as available. Follow the [release gate](docs/RELEASING.md) for exact channel status. The SDKs and conformance language remain open to revision before v1.0.
+**Toolchain v0.8.1; Manifest specification 0.5.0.** The repository includes two runnable Action Registries — Rust and Node/Electron — deterministic Manifest/CLI/MCP/TypeScript generation, runnable CLI, MCP, IPC, and HTTP transports, executable Binding evidence, and an Agent Profile/Skill for coding-tool discovery. Installable npm tarballs are available from [GitHub Releases](https://github.com/dongsheng123132/action-parity/releases); `action-parity` and `action-parity-sdk` are published to the npm registry (0.8.0), while publication of the two crates is still pending, so crates.io coordinates must not yet be claimed as available. Follow the [release gate](docs/RELEASING.md) for exact channel status. The SDKs and conformance language remain open to revision before v1.0.
 
 The real-project baseline now covers Redline, Zhaozuo, and U-King. The [merged U-King pilot](https://github.com/dongsheng123132/u-king-mini/pull/315) generates a 46-Action Manifest and typed client from its existing Rust core, verifies 46 CLI and 21 honest GUI bindings, and checks drift from a clean Linux checkout. Redline tests gradual adoption around an existing Rust dispatcher; Zhaozuo tests the honest compatibility path for third-party GUIs.
 

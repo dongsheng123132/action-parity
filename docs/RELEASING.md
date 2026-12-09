@@ -29,12 +29,12 @@ external states. Release notes MUST say which channels were actually verified.
 Never describe a local release check or an attached GitHub asset as a registry
 publication.
 
-## Channel status (updated 2026-08-27)
+## Channel status (updated 2026-12-09)
 
 | Channel | Package | Status |
 | --- | --- | --- |
 | npm | `action-parity-sdk` | published 0.8.0 |
-| npm | `action-parity` | pending |
+| npm | `action-parity` | published 0.8.0 |
 | crates.io | `action-parity-core` / `action-parity-tauri` | pending |
 | GitHub Releases | tarballs | available |
 

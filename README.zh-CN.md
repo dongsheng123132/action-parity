@@ -6,7 +6,7 @@
 
 > **一个动作，所有界面。**
 
-> **版本边界：工具链 `v0.8.0`，Manifest 规范 `0.5.0`。** 两者独立演进，
+> **版本边界：工具链 `v0.8.1`，Manifest 规范 `0.5.0`。** 两者独立演进，
 > AI 可用 `action-parity --version --json` 同时读取，详见
 > [版本规则](docs/VERSIONING.md)。
 
@@ -25,6 +25,8 @@ Agent ─ CLI / MCP / API ─┘
 ```
 
 GUI 不是软件本身，CLI 也不是软件本身。它们是同一套动作和状态模型的不同投影。
+
+> **为什么是现在。** 越来越多新应用自带 CLI，好让 AI 能操作它。但只有 CLI 和 GUI 是同一份实现时这才成立——否则你发布的是两个会各自漂移的产品。影核就是让这“同一份实现”可被发现、可被验证的标准。
 
 ## 两个问题，答案只有能与不能
 
@@ -241,7 +243,7 @@ CLI 或 MCP 测通，只能证明业务逻辑正确，不能证明：
 
 ## 当前状态
 
-**工具链 v0.8.0；Manifest 规范 0.5.0。** 当前已经具备两个可运行的 Action Registry（Rust 与 Node/Electron）、Manifest/CLI/MCP/TypeScript 确定性生成、可直接跑的 CLI/MCP/IPC/HTTP 传输层、可执行 Binding 证据，以及供 AI 编程工具发现项目的 Agent Profile 与统一 Skill。可安装的 npm tarball 已通过 [GitHub Releases](https://github.com/dongsheng123132/action-parity/releases) 提供；`action-parity-sdk` 已发布到 npm 官方源（0.8.0）；根 CLI `action-parity` 与两个 crate 尚未发布，因此暂时不能把这些坐标写成“已可用”。准确渠道状态见[发布闸门](docs/RELEASING.md)。
+**工具链 v0.8.1；Manifest 规范 0.5.0。** 当前已经具备两个可运行的 Action Registry（Rust 与 Node/Electron）、Manifest/CLI/MCP/TypeScript 确定性生成、可直接跑的 CLI/MCP/IPC/HTTP 传输层、可执行 Binding 证据，以及供 AI 编程工具发现项目的 Agent Profile 与统一 Skill。可安装的 npm tarball 已通过 [GitHub Releases](https://github.com/dongsheng123132/action-parity/releases) 提供；`action-parity` 与 `action-parity-sdk` 已发布到 npm 官方源（0.8.0）；两个 crate 尚未发布，因此暂时不能把 crates.io 坐标写成“已可用”。准确渠道状态见[发布闸门](docs/RELEASING.md)。
 
 目前阶段的目标不是宣称标准已经完成，而是：
 

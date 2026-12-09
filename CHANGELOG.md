@@ -2,6 +2,21 @@
 
 All notable project changes will be documented here.
 
+## 0.8.1 - 2026-08-27
+
+Compatibility and release-gate patch. The Manifest specification stays `0.5.0`.
+
+- `action-parity-sdk` can be loaded with CommonJS `require()` on Node 20.19+ and
+  22.12+; both npm packages now declare `engines.node >= 20.19.0`.
+- Document the HTTP Shadow (`createHttpHandler`) and its requirement that the
+  Registry declare a surface with `kind: "api"`.
+- Harden the release gate: verify the packed tarball contains the required
+  files, install it into a clean consumer, generate Registry artifacts from the
+  installed CLI, and record `npm audit signatures` plus the published `dist`
+  shasum as integrity receipts.
+- Spell out npm authentication paths (`--auth-type=web` or `--otp`) and keep the
+  channel-status table as the single source of truth for what is published.
+
 ## 0.8.0 - 2026-08-05
 
 A new command surface and a new artifact format are not a patch, so this is a
