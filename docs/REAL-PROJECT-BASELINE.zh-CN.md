@@ -150,6 +150,28 @@ U-King 的 46 个 Action 仍有至少三类手工真相：
 
 同一 Manifest 随后由上游渐进生成模式产出 1 个 TypeScript client：304 行、21,741 字节、50 个 Action 常量，严格 TypeScript 检查通过，`generate --check` 为 current。这个结果证明已有 Registry 不必先迁移 SDK；先把前端手写 Action ID 变成生成物，就能开始降低第二界面成本。开发者不该记忆不同规范版本的字符串枚举，也不该为了采用标准先推倒能工作的核心。
 
+### 2026-12-09 复测（当前）
+
+上面的 46 Action / 50 动态 Action 是 2026-08 的测量，保留作历史。当前公开仓
+[dongsheng123132/u-king](https://github.com/dongsheng123132/u-king) 的实测值：
+
+- 89 个 Action：62 `runtime.*`、19 `browser.*`、7 `doc.*`、1 `media.*`；
+- 38 读、48 写、3 破坏性；38 个需要确认；全部声明幂等；9 个有进度事件；
+- 89 条 CLI 绑定、89 条 MCP 绑定、23 条可核对 GUI 绑定、stale 0；
+- `action conformance`：72 pass / 0 fail / 17 skip / 5 not-ready。
+
+这一轮把四个真实缺口修在应用里，而不是写成例外：
+
+1. `action run` 成功也走 `{ok, execution_id, data, error, meta}` 信封；
+2. 退出码分档：运行失败 `1`，用法错误（含 `confirmation_required`）`2`；
+3. Manifest 补 `mcp` surface，并为每个 Action 生成 `mcp:tool/<name>` 绑定；
+   验证器要求 `required_for_parity` 的 surface 上每个 Action 都有绑定；
+4. 仓库清单不再静默投影 63/89，文件与 `action manifest` 返回同一组 ID。
+
+仍未收口：MCP 工具结果还是内容块里的原始 data，没有套信封；`generated_from.revision`
+是应用版本而非源码 revision；66 个 Action 还没有 GUI 绑定（部分是刻意只给 CLI/AI）。
+细节和复现命令见 [CLI-PROFILE.md §10](CLI-PROFILE.md#10-reference-implementation-u-king)。
+
 ## AI 编程工具为什么会主动采用
 
 Claude Code、Codex、Hermes 不会因为“标准正确”而主动增加代码。它们会在以下条件成立时采用：
@@ -208,6 +230,8 @@ Redline 的接入准备又发现一个上游问题：它的 CLI 暴露 9 个 Act
 
 ### U-King 首次完整生成式试点结果
 
+> 2026-12-09 注：以下是 2026-08 的首次试点数据（46 个宿主 Action、21 个 GUI 绑定）。当前公开仓为 89 个 Action、23 个 GUI 绑定，见上文「2026-12-09 复测」；本节保留作历史对照。
+
 公开实现、讨论与干净机 CI 见 [U-King PR #315](https://github.com/dongsheng123132/u-king-mini/pull/315)，仓库内复现说明见 [U-King ActionParity 试点报告](https://github.com/dongsheng123132/u-king-mini/blob/feat/podapp-in-uking/docs/ACTION-PARITY-PILOT.zh-CN.md)。本轮没有另建第二个 Registry，也没有重写 46 个 handler：
 
 - 现有 Rust Action Core 动态投影 46 个稳定 `runtime.*` 宿主 Action；本机安装状态决定的 4 个小程序 Action 保留各自 Manifest，不写入宿主生成物；
@@ -257,7 +281,7 @@ Redline 的接入准备又发现一个上游问题：它的 CLI 暴露 9 个 Act
 - Rust 类型自动派生输入输出 Schema；
 - 生成 TypeScript Action ID、输入输出类型与调用 client（参考实现与 Redline 实接均已完成）；
 - 生成 Manifest、CLI help、MCP tools 与绑定测试；
-- 允许从 U-King 当前 Action 表渐进迁移，而不是一次重写 46 个 Action。
+- 允许从 U-King 当前 Action 表渐进迁移，而不是一次重写整张动作表。
 
 ### P0：Agent Bootstrap
 

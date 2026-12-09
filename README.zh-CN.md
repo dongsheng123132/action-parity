@@ -74,6 +74,8 @@ GUI 不是软件本身，CLI 也不是软件本身。它们是同一套动作和
 
 界面动作由 UI 自动化测试；业务动作必须进入 Action Core。
 
+> **默认带 CLI。** 最小机器面是五条命令加一个信封。[`cli-min` 配置](docs/CLI-PROFILE.md)定义了命令集、`{ok, execution_id, data, error, meta}` 契约、退出码分档（`1`=运行失败，`2`=用法错误）、单 Manifest 规则和 L0–L8 测试矩阵。
+
 ## AI 从 Registry 开始，不从 Manifest 开始
 
 在可运行的 Rust 参考实现中，Manifest 已是生成物。一个尚未接入的仓库先做零配置只读盘点：
@@ -214,7 +216,7 @@ CLI 或 MCP 测通，只能证明业务逻辑正确，不能证明：
 
 1. Redline：9 个稳定 Action 已共享 Rust 核心；完整实接后前端手写 Action ID 从 9 降为 0，1,670 行协议产物全部生成；
 2. 照做：5 个外部 GUI 兼容 Action，用于测量无法改造的旧软件；
-3. U-King：完整试点已从现有 Rust 核心生成 46 个宿主 Action 的 0.5 Manifest 与 288 行严格 TypeScript client；CLI 46/46、可核对 GUI 21/46、stale 0，迁移两个真实 GUI 调用后跨 Rust/前端手写 ID 风险从 21 降到 19。Linux 干净检出 CI 会重新导出并阻止漂移，公开实现见 [U-King PR #315](https://github.com/dongsheng123132/u-king-mini/pull/315)。
+3. U-King：公开仓 [dongsheng123132/u-king](https://github.com/dongsheng123132/u-king) 从现有 Rust 核心生成 89 个 Action 的 0.5 Manifest 与严格 TypeScript client；89 条 CLI/MCP 绑定、23 条可核对 GUI 绑定、stale 0。2026-12-09 的一致性修复（统一信封、退出码分档、声明 `mcp` surface、清单不再静默投影）记录在 [`cli-min` 配置 §10](docs/CLI-PROFILE.md#10-reference-implementation-u-king)。
 
 详细数据与开发优先级见 [三个真实项目基准](docs/REAL-PROJECT-BASELINE.zh-CN.md)，历史计划见 [docs/U-KING-PILOT.md](docs/U-KING-PILOT.md)。
 
@@ -222,6 +224,7 @@ CLI 或 MCP 测通，只能证明业务逻辑正确，不能证明：
 
 真实应用改造中发现的规范问题会写成案例回馈，作为 v1.0 的输入：
 
+- [docs/CLI-PROFILE.md](docs/CLI-PROFILE.md) —— 把“默认带 CLI”写成可验收的 `cli-min` 配置：五条命令、统一信封、退出码分档、单 Manifest 规则与 L0–L8 测试矩阵。U-King 的四个真实缺口和修复过程记录在 §10。
 - [docs/CASE-CC-SWITCH.zh-CN.md](docs/CASE-CC-SWITCH.zh-CN.md) —— cc-switch / uu-switch（Tauri + React，270 个命令、零机器入口）。
   暴露的核心问题：**一个零机器入口的纯 GUI 应用，不写一行代码就能通过校验**——`ipc` 与 `test` 缺少可达性要求。
   更要紧的是，它让「分数在度量架构形状而不是机器可用性」这件事显形，直接促成了 0.5.0 把重心搬回一核多影。
