@@ -16,6 +16,15 @@
   "type": "module",
   "private": false,
   "license": "Apache-2.0",
+  "author": "He Fangsheng (贺方升 / 贺去病; Dosen)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dongsheng123132/action-parity.git"
+  },
+  "homepage": "https://actionparity.com",
+  "bugs": {
+    "url": "https://github.com/dongsheng123132/action-parity/issues"
+  },
   "engines": {
     "node": ">=20"
   },
