@@ -70,6 +70,25 @@ Commands in the profile are argument arrays. Execute the program and arguments w
 11. Run `verify_changed` when the profile provides it; otherwise run `verify`.
 12. Run the project's normal focused tests, then broader tests in proportion to risk.
 
+## Shipping a CLI by default
+
+When the task is "give this app a CLI" rather than one Action, apply the
+[`cli-min` profile](../../docs/CLI-PROFILE.md). The minimum is:
+
+- a stable entry point and `--version --json` with the application and manifest
+  versions (toolchain version only when a toolchain generated the project);
+- non-interactive `action list`, `describe`, `manifest`, and `run`;
+- one envelope, `{ok, execution_id, data, error, meta}`, for success and failure;
+- exit `1` for runtime failure and `2` for invalid usage;
+- `--yes` as the only CLI confirmation channel; `input.confirm` does not count;
+- large or sensitive input through a file or stdin, never argv;
+- the complete manifest, with a binding for every Action on each required
+  Surface — no silent projection of a subset;
+- the L0–L8 matrix in the profile run against the shipped artifact.
+
+Keep the CLI a forwarding shim. If it starts deciding policy, the second
+implementation is back.
+
 ## Quick Reference
 
 ```text
@@ -100,4 +119,6 @@ Work is complete only when all of these are true:
 - required surfaces bind the same Action ID;
 - executable observations carry the same execution ID into the core;
 - the profile's completion command exits successfully;
+- for CLI adoption, the `cli-min` checklist and its L0–L8 tests pass against the
+  shipped artifact;
 - the final report names the Action IDs changed, commands executed, and remaining unverified surfaces.
