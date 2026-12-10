@@ -79,7 +79,7 @@ registry.add(defineAction({
 装依赖后验证：
 
 ```powershell
-npm i action-parity-sdk        # 已发布：npm 官方源 action-parity-sdk@0.8.0
+npm i action-parity-sdk        # 已发布：npm 官方源 action-parity-sdk@0.8.1
 node app/cli.mjs note.list --json
 ```
 
@@ -120,9 +120,9 @@ AI（Claude Code / Codex / Hermes）面对一个影核项目的标准动作序�
 
 ## 5. 已知边界（诚实声明）
 
-- `action-parity-sdk` 已发布（0.8.0，npm 官方源）；根 CLI `action-parity` 与两个
-  Rust crate 尚未发布——仓库内请用 `node bin/action-parity.mjs`，发布后换
-  `npx action-parity`（见 §2）。
+- `action-parity-sdk` 已发布（0.8.1，npm 官方源），根 CLI `action-parity` 已发布 0.8.0；
+  两个 Rust crate 尚未发布。仓库内可直接用 `node bin/action-parity.mjs`，或
+  `npx action-parity@0.8.0`（见 §2）。
 - Windows 上 spawn `.cmd` 垫片的启动 bug 已在 0.8.x 修复
   （此前 verify 在部分 Windows 机器上根本起不来——如果你的旧项目
   verify 从没绿过，先升级工具链再下结论）。

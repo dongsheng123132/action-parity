@@ -69,7 +69,7 @@ The stable result envelope distinguishes the identities:
 {
   "ok": true,
   "data": {
-    "toolchain_version": "0.8.0",
+    "toolchain_version": "0.8.1",
     "manifest_spec_version": "0.5.0",
     "supported_manifest_spec_versions": ["0.5.0"]
   },
@@ -84,7 +84,7 @@ It MUST NOT derive the Manifest version from the package version.
 ## 中文摘要
 
 影核有三条互不绑定的版本线：工具链版本、Manifest 规范版本、应用自身
-版本。当前工具链是 `0.8.0`，它生成的 Manifest 规范版本仍是 `0.5.0`。
+版本。当前工具链是 `0.8.1`，它生成的 Manifest 规范版本仍是 `0.5.0`。
 0.2～0.5 是已经进入仓库和变更记录的规范迭代，但没有分别发布成可安装
 工具链，所以公开标签曾从 v0.1.0 跳到 v0.6.0。历史标签不补造、不移动；
 此后补丁按 0.6.1、0.6.2 递增，新功能进入 0.7.0——Node/Electron SDK
