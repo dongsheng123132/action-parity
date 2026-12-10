@@ -7,7 +7,7 @@ their current values with:
 action-parity --version --json
 ```
 
-At toolchain `0.8.0`, the current wire Manifest remains specification `0.5.0`.
+At toolchain `0.8.1`, the current wire Manifest remains specification `0.5.0`.
 See [VERSIONING.md](VERSIONING.md) for the compatibility rules and the reason
 the historical public tags jumped from `v0.1.0` to `v0.6.0`.
 
@@ -29,14 +29,14 @@ external states. Release notes MUST say which channels were actually verified.
 Never describe a local release check or an attached GitHub asset as a registry
 publication.
 
-## Channel status (updated 2026-12-09)
+## Channel status (updated 2026-12-10)
 
 | Channel | Package | Status |
 | --- | --- | --- |
-| npm | `action-parity-sdk` | published 0.8.0 |
-| npm | `action-parity` | published 0.8.0 |
+| npm | `action-parity-sdk` | published 0.8.1 |
+| npm | `action-parity` | published 0.8.0 (0.8.1 pending) |
 | crates.io | `action-parity-core` / `action-parity-tauri` | pending |
-| GitHub Releases | tarballs | available |
+| GitHub Releases | tarballs | v0.8.1 attached |
 
 This table is the single source of truth for channel state; README and
 QUICKSTART reference it instead of restating per-channel facts.
@@ -76,7 +76,7 @@ attach the tarball produced by `npm pack`. The release title and first paragraph
 MUST state both identities, for example:
 
 ```text
-Toolchain v0.8.0 / Manifest specification 0.5.0
+Toolchain v0.8.1 / Manifest specification 0.5.0
 ```
 
 The notes MUST also state whether npm and crates.io are published or pending.

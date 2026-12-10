@@ -246,7 +246,7 @@ CLI 或 MCP 测通，只能证明业务逻辑正确，不能证明：
 
 ## 当前状态
 
-**工具链 v0.8.1；Manifest 规范 0.5.0。** 当前已经具备两个可运行的 Action Registry（Rust 与 Node/Electron）、Manifest/CLI/MCP/TypeScript 确定性生成、可直接跑的 CLI/MCP/IPC/HTTP 传输层、可执行 Binding 证据，以及供 AI 编程工具发现项目的 Agent Profile 与统一 Skill。可安装的 npm tarball 已通过 [GitHub Releases](https://github.com/dongsheng123132/action-parity/releases) 提供；`action-parity` 与 `action-parity-sdk` 已发布到 npm 官方源（0.8.0）；两个 crate 尚未发布，因此暂时不能把 crates.io 坐标写成“已可用”。准确渠道状态见[发布闸门](docs/RELEASING.md)。
+**工具链 v0.8.1；Manifest 规范 0.5.0。** 当前已经具备两个可运行的 Action Registry（Rust 与 Node/Electron）、Manifest/CLI/MCP/TypeScript 确定性生成、可直接跑的 CLI/MCP/IPC/HTTP 传输层、可执行 Binding 证据，以及供 AI 编程工具发现项目的 Agent Profile 与统一 Skill。可安装的 npm tarball 已通过 [GitHub Releases](https://github.com/dongsheng123132/action-parity/releases) 提供；`action-parity` 与 `action-parity-sdk` 已发布到 npm 官方源（分别为 0.8.0 与 0.8.1）；两个 crate 尚未发布，因此暂时不能把 crates.io 坐标写成“已可用”。准确渠道状态见[发布闸门](docs/RELEASING.md)。
 
 目前阶段的目标不是宣称标准已经完成，而是：
 
