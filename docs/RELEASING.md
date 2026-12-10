@@ -34,7 +34,7 @@ publication.
 | Channel | Package | Status |
 | --- | --- | --- |
 | npm | `action-parity-sdk` | published 0.8.1 |
-| npm | `action-parity` | published 0.8.0 (0.8.1 pending) |
+| npm | `action-parity` | published 0.8.1 |
 | crates.io | `action-parity-core` / `action-parity-tauri` | pending |
 | GitHub Releases | tarballs | v0.8.1 attached |
 
