@@ -1,4 +1,5 @@
 import path from "node:path";
+import { realpath } from "node:fs/promises";
 import { runCommand } from "./exec.mjs";
 
 /**
@@ -10,9 +11,15 @@ import { runCommand } from "./exec.mjs";
  * scoped pass stand in for evidence it never produced.
  */
 export async function resolveChangedScope(manifest, plan, options = {}) {
-  const planDirectory = path.resolve(options.planDirectory ?? process.cwd());
-  const manifestPath = path.resolve(options.manifestPath);
-  const planPath = options.planPath ? path.resolve(options.planPath) : null;
+  // Every path below is compared for equality or made relative to another. Git
+  // reports physical paths (on macOS `/var` arrives as `/private/var`) while the
+  // caller's paths keep whatever symlinked spelling it was handed. Comparing the
+  // two spellings directly makes every file look unattributable, which silently
+  // widens every run -- safe, but it destroys the narrowing this module exists
+  // for. Canonicalizing both sides once, here, keeps the comparisons meaningful.
+  const planDirectory = await canonicalPath(path.resolve(options.planDirectory ?? process.cwd()));
+  const manifestPath = await canonicalPath(path.resolve(options.manifestPath));
+  const planPath = options.planPath ? await canonicalPath(path.resolve(options.planPath)) : null;
   const base = options.base ?? "HEAD";
 
   const git = await changedFiles(planDirectory, base);
@@ -42,6 +49,13 @@ export async function resolveChangedScope(manifest, plan, options = {}) {
       if (!testRefToActions.has(binding.test)) testRefToActions.set(binding.test, new Set());
       testRefToActions.get(binding.test).add(action.id);
     }
+  }
+
+  // Test refs get the same canonical treatment as the paths they are compared
+  // against, so a symlinked spelling of the plan directory cannot hide a match.
+  const canonicalTestRef = new Map();
+  for (const ref of testRefToActions.keys()) {
+    canonicalTestRef.set(await canonicalPath(path.resolve(planDirectory, ref)), ref);
   }
 
   const affected = new Set();
@@ -88,9 +102,7 @@ export async function resolveChangedScope(manifest, plan, options = {}) {
     const matchedSourceIds = declaredSourceIds.filter((id) =>
       (sources[id] ?? []).some((pattern) => globToRegExp(pattern).test(relativeToPlan))
     );
-    const testRef = [...testRefToActions.keys()].find(
-      (ref) => path.resolve(planDirectory, ref) === absolute
-    );
+    const testRef = canonicalTestRef.get(absolute) ?? null;
     if (matchedSourceIds.length > 0 || testRef) {
       const viaTest = testRef ? [...testRefToActions.get(testRef)] : [];
       const ids = [...new Set([...matchedSourceIds, ...viaTest])];
@@ -150,33 +162,45 @@ async function changedFiles(cwd, base) {
   try {
     const root = await runCommand(["git", "rev-parse", "--show-toplevel"], { cwd, timeoutMs: 5_000 });
     if (root.exit_code !== 0) return { error: "not a git repository", files: [] };
-    const repoRoot = root.stdout.trim();
+    const repoRoot = await canonicalPath(root.stdout.trim());
 
     const diff = await runCommand(
       // --no-renames keeps a move as delete+add. With rename detection the old
       // path disappears from the file list, so moving an implementation into an
       // ignored directory (or out of one) could hide the deletion from
       // attribution; both endpoints must be attributed instead.
-      ["git", "diff", "--no-renames", "--name-only", base],
+      // -z keeps paths raw: without it git wraps any path containing a space --
+      // and, under the default core.quotePath, any non-ASCII character -- in
+      // C-style quotes, and the quoted spelling matches no glob.
+      ["git", "diff", "--no-renames", "--name-only", "-z", base],
       { cwd, timeoutMs: 15_000 }
     );
     if (diff.exit_code !== 0) {
       return { error: `git diff against ${base} failed`, files: [] };
     }
-    const status = await runCommand(["git", "status", "--porcelain"], { cwd, timeoutMs: 15_000 });
+    const status = await runCommand(["git", "status", "--porcelain", "-z"], { cwd, timeoutMs: 15_000 });
     if (status.exit_code !== 0) return { error: "git status failed", files: [] };
 
     const names = new Set();
-    for (const line of diff.stdout.split("\n")) {
-      const name = line.trim();
-      if (name) names.add(name);
+    for (const record of diff.stdout.split("\0")) {
+      if (record) names.add(record);
     }
-    for (const line of status.stdout.split("\n")) {
-      const name = line.slice(3).trim();
-      if (!name) continue;
-      // Renames arrive as "old -> new"; the new path is what can affect behavior.
-      const arrow = name.lastIndexOf(" -> ");
-      names.add(arrow === -1 ? name : name.slice(arrow + 4));
+    // -z status records are "XY <path>", and a rename or copy is followed by a
+    // separate NUL-terminated record holding the original path.
+    const fields = status.stdout.split("\0");
+    for (let index = 0; index < fields.length; index += 1) {
+      const record = fields[index];
+      if (!record) continue;
+      const code = record.slice(0, 2);
+      const name = record.slice(3);
+      if (name) names.add(name);
+      if (code.includes("R") || code.includes("C")) {
+        const original = fields[index + 1];
+        if (original) {
+          names.add(original);
+          index += 1;
+        }
+      }
     }
     return {
       error: null,
@@ -193,11 +217,12 @@ async function changedFiles(cwd, base) {
  * because those change what every Binding is measured against.
  */
 async function manifestActionDelta(manifestPath, base, current, cwd) {
-  const relative = await runCommand(["git", "ls-files", "--full-name", manifestPath], {
+  const relative = await runCommand(["git", "ls-files", "--full-name", "-z", manifestPath], {
     cwd,
     timeoutMs: 5_000
   });
-  const tracked = relative.stdout.trim();
+  // -z so a Manifest path with a space or non-ASCII character is not quoted.
+  const tracked = (relative.stdout.split("\0")[0] ?? "").trim();
   if (relative.exit_code !== 0 || !tracked) {
     return { full: true, reason: "the Manifest is not tracked, so no base version exists", action_ids: [] };
   }
@@ -272,4 +297,17 @@ export function globToRegExp(pattern) {
 
 function toPosix(value) {
   return value.split(path.sep).join("/");
+}
+
+/**
+ * The physical spelling of a path, falling back to the given one when it cannot
+ * be resolved (a path that does not exist yet is still useful for comparison as
+ * long as both sides agree on it).
+ */
+async function canonicalPath(value) {
+  try {
+    return await realpath(value);
+  } catch {
+    return value;
+  }
 }

@@ -85,7 +85,7 @@ Commands in the profile are argument arrays. Execute the program and arguments w
 ## Shipping a CLI by default
 
 When the task is "give this app a CLI" rather than one Action, apply the
-[`cli-min` profile](../../docs/CLI-PROFILE.md). The minimum is:
+[`cli-min` profile](https://github.com/dongsheng123132/action-parity/blob/main/docs/CLI-PROFILE.md). The minimum is:
 
 - a stable entry point and `--version --json` with the application and manifest
   versions (toolchain version only when a toolchain generated the project);
