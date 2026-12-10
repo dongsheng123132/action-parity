@@ -1,6 +1,6 @@
 ---
 name: action-parity
-description: Refactor GUI Actions for shared CLI, MCP, tests, and AI.
+description: Default workflow for new apps and CLIs that must be operable by both humans and AI — one headless Action Core, with GUI, CLI, MCP, and tests as shadows. Also refactors existing GUI Actions so CLI, MCP, and automation share the same execution. | 新 app / 新 CLI 的默认起手式：业务动作只在动作核心里实现一次，GUI、CLI、MCP、测试都只是影子；也用于把已有 GUI 能力拆出无界面核心。
 ---
 
 # ActionParity Development Skill
@@ -11,6 +11,8 @@ Use the project's executable Action Registry and verification commands to add or
 
 Use this skill when the task includes any of these:
 
+- scaffold a new app or CLI that should also be callable by AI agents;
+- add a CLI, MCP, or API surface to an app that currently only has a GUI;
 - add or change a business operation in an ActionParity or ShadowCore project;
 - expose an existing GUI capability through CLI, MCP, API, IPC, or automation;
 - refactor Tauri, Electron, desktop, or legacy GUI behavior into a headless core;
@@ -18,6 +20,16 @@ Use this skill when the task includes any of these:
 - prove that GUI, CLI, and MCP reach the same execution.
 
 Do not use it for purely visual layout, animation, tab switching, window movement, or other interface-only behavior.
+
+## Default Gate: Before Scaffolding an App or CLI
+
+Every new app or CLI passes this gate first; it is the default, not an optional refactor.
+
+1. **Decide adoption by surface count, not by taste.** If the product will have a second interface (GUI + CLI/MCP/API), or an AI agent must operate it, adopt ActionParity from the first commit: Registry → Action Core → interface shadows. If it is a single-interface throwaway tool, do not adopt — the standard's own pilot data says the first conversion is a net cost that only pays back at the second interface or the first important behavior change.
+2. **Start from one vertical slice.** Pick the action a CLI user actually needs, implement it in the Core, then bind the CLI. Do not generate a full Registry from the UI inventory on day one.
+3. **A CLI is a shadow, never a second implementation.** It parses arguments, invokes the Action, and renders stdout/stderr. Business rules, authorization, confirmation, idempotency, and state mutation stay in the Core. A CLI that branches on business conditions has forked the behavior.
+4. **The AI-facing CLI contract is not defined here.** TTY detection, `--json`, exit codes, and evidence-building rules live in the `ai-cli-design` skill; this skill only guarantees that the CLI reaches the same Action and execution ID as the GUI and MCP.
+5. **"Ships with a CLI for AI" is now the baseline expectation.** Adding it at scaffold time costs one binding; adding it after the product ships costs a refactor plus a drift audit.
 
 ## Prerequisites
 
