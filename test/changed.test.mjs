@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -299,6 +299,101 @@ writeFileSync(new URL("./o.json", import.meta.url), JSON.stringify([
     assert.equal(report.audit.verified_at_runtime, false);
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a path git would quote still attributes to its Action", async () => {
+  // `git status --porcelain` and `git diff --name-only` wrap a path in C-style
+  // double quotes as soon as it contains a space, and (with the default
+  // core.quotePath=true) any non-ASCII character. Parsing those lines as-is
+  // yields a path that carries the quotes, matches no glob, and widens every
+  // run -- so a project with a spaced or Chinese filename could never narrow.
+  const { root } = await makeRepo();
+  try {
+    const spaced = "src/my create.mjs";
+    await writeFile(path.join(root, spaced), "export const create = 1;\n", "utf8");
+    const repoGit = (args) => runCommand(["git", ...args], { cwd: root, timeoutMs: 20_000 });
+    await repoGit(["add", "-A"]);
+    await repoGit(["commit", "-q", "-m", "spaced source"]);
+    await writeFile(path.join(root, spaced), "export const create = 2;\n", "utf8");
+
+    const plan = { ...PLAN, sources: { "task.create": [spaced] } };
+    const scope = await resolveChangedScope(MANIFEST, plan, {
+      planDirectory: root,
+      manifestPath: path.join(root, "action-parity.json"),
+      base: "HEAD"
+    });
+
+    assert.equal(scope.full, false, `widened: ${scope.full_reason}`);
+    assert.deepEqual(scope.affected_action_ids, ["task.create"]);
+    assert.deepEqual(scope.changed_files, [spaced]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a symlinked plan directory still attributes and narrows", async (t) => {
+  // Git reports physical paths. macOS hands out `/var/...` for what is really
+  // `/private/var/...`; a caller may equally reach a workspace through any
+  // other symlink. Comparing a symlinked spelling against git's physical one
+  // made every file unattributable, which is safe but silently turns every
+  // scoped run into a full one -- the narrowing this module exists for would
+  // never happen on such a machine.
+  const real = await mkdtemp(path.join(os.tmpdir(), "ap-symlink-real-"));
+  const linkParent = await mkdtemp(path.join(os.tmpdir(), "ap-symlink-link-"));
+  const linked = path.join(linkParent, "workspace");
+  try {
+    await mkdir(path.join(real, "src"), { recursive: true });
+    await mkdir(path.join(real, "tests"), { recursive: true });
+    await mkdir(path.join(real, "docs"), { recursive: true });
+    const writeReal = (relative, content) =>
+      writeFile(path.join(real, relative), content, "utf8");
+    await writeReal("src/create.mjs", "export const create = 1;\n");
+    await writeReal("src/delete.mjs", "export const remove = 1;\n");
+    await writeReal("tests/create.test.mjs", "// create\n");
+    await writeReal("tests/delete.test.mjs", "// delete\n");
+    await writeReal("docs/guide.md", "# guide\n");
+    await writeReal("action-parity.json", `${JSON.stringify(MANIFEST, null, 2)}\n`);
+    const git = (args) => runCommand(["git", ...args], { cwd: real, timeoutMs: 20_000 });
+    await git(["init", "-q"]);
+    await git(["config", "user.email", "test@example.com"]);
+    await git(["config", "user.name", "Test"]);
+    await git(["add", "-A"]);
+    await git(["commit", "-q", "-m", "base"]);
+    try {
+      await symlink(real, linked, "dir");
+    } catch {
+      // Creating a directory symlink needs a privilege Windows does not grant
+      // by default, so the case is simply unavailable there.
+      t.skip("directory symlinks are not permitted on this platform");
+      return;
+    }
+
+    await writeReal("src/create.mjs", "export const create = 2;\n");
+    const scope = await resolveChangedScope(MANIFEST, PLAN, {
+      planDirectory: linked,
+      manifestPath: path.join(linked, "action-parity.json"),
+      base: "HEAD"
+    });
+
+    assert.equal(scope.full, false);
+    assert.deepEqual(scope.affected_action_ids, ["task.create"]);
+    assert.deepEqual(scope.changed_files, ["src/create.mjs"]);
+
+    const ignored = await (async () => {
+      await writeReal("src/create.mjs", "export const create = 1;\n");
+      await writeReal("docs/guide.md", "# guide changed\n");
+      return resolveChangedScope(MANIFEST, PLAN, {
+        planDirectory: linked,
+        manifestPath: path.join(linked, "action-parity.json"),
+        base: "HEAD"
+      });
+    })();
+    assert.equal(ignored.full, false);
+    assert.deepEqual(ignored.affected_action_ids, []);
+  } finally {
+    await rm(linkParent, { recursive: true, force: true });
+    await rm(real, { recursive: true, force: true });
   }
 });
 
