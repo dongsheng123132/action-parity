@@ -8,3 +8,7 @@ examples/node-registry/generated/*-observations.json
 .DS_Store
 Thumbs.db
 
+# Local agent memory artifacts: these record prompt rules copied out of other
+# sessions and must never reach this public repository.
+.deja/
+
