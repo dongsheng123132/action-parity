@@ -120,9 +120,9 @@ AI（Claude Code / Codex / Hermes）面对一个影核项目的标准动作序�
 
 ## 5. 已知边界（诚实声明）
 
-- `action-parity-sdk` 已发布（0.8.1，npm 官方源），根 CLI `action-parity` 已发布 0.8.0；
+- `action-parity-sdk` 与根 CLI `action-parity` 均已发布到 npm 官方源（0.8.1）；
   两个 Rust crate 尚未发布。仓库内可直接用 `node bin/action-parity.mjs`，或
-  `npx action-parity@0.8.0`（见 §2）。
+  `npx action-parity@0.8.1`（见 §2）。
 - Windows 上 spawn `.cmd` 垫片的启动 bug 已在 0.8.x 修复
   （此前 verify 在部分 Windows 机器上根本起不来——如果你的旧项目
   verify 从没绿过，先升级工具链再下结论）。
