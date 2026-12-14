@@ -4,6 +4,8 @@
 
 <p align="center">Author / Maintainer：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · <a href="https://www.hequbing.com">hequbing.com</a></p>
 
+本项目的官网卡片：[影核 · ActionParity](https://www.hequbing.com/#p-action-parity)
+
 <p align="center"><strong>One action. Every interface.</strong></p>
 
 <p align="center">
@@ -290,3 +292,13 @@ The proposed model and neutrality safeguards are documented in [docs/BUSINESS.md
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+<!-- xlink:related -->
+
+## 相关项目
+
+- [任务护照 · Task Passport](https://github.com/dongsheng123132/task-passport): 把目标、当前状态、验证事实与下一步带到 Claude、Codex 等工具。支持任务打包和版本冲突检测。
+- [本象协议 · 2Origin](https://github.com/dongsheng123132/2origin): AI 提交语义事务，由确定性编译器校验后落地。保留对象、状态与来源，让字段能回答「凭什么」。
+- [U-Link Core](https://github.com/dongsheng123132/u-link-core): 开源自托管的远程执行层：目标机主动出站连自己的 relay，CLI/JSON/MCP 与桌面端可跑命令、传文件、看屏幕并留审计。设备密钥配对、审批后上线。
+
+全部项目见[官网项目索引](https://www.hequbing.com/#p-action-parity)。
