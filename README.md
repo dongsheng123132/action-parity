@@ -4,7 +4,7 @@
 
 <p align="center">Author / Maintainer：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · <a href="https://www.hequbing.com">hequbing.com</a></p>
 
-本项目的官网卡片：[影核 · ActionParity](https://www.hequbing.com/#p-action-parity)
+本项目在官网的专页：[影核 · ActionParity](https://www.hequbing.com/projects/action-parity)
 
 <p align="center"><strong>One action. Every interface.</strong></p>
 
@@ -301,4 +301,3 @@ Apache License 2.0. See [LICENSE](LICENSE).
 - [本象协议 · 2Origin](https://github.com/dongsheng123132/2origin): AI 提交语义事务，由确定性编译器校验后落地。保留对象、状态与来源，让字段能回答「凭什么」。
 - [U-Link Core](https://github.com/dongsheng123132/u-link-core): 开源自托管的远程执行层：目标机主动出站连自己的 relay，CLI/JSON/MCP 与桌面端可跑命令、传文件、看屏幕并留审计。设备密钥配对、审批后上线。
 
-全部项目见[官网项目索引](https://www.hequbing.com/#p-action-parity)。
